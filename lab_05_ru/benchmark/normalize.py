@@ -57,20 +57,31 @@ class ScoreSummary:
         return self.character_errors / self.character_reference_length if self.character_reference_length else 0.0
 
 
+def score_one(reference: str, hypothesis: str, language: str) -> ScoreSummary:
+    """Вычисляет WER и CER для одного высказывания."""
+    normalized_reference = normalize_for_scoring(reference, language)
+    normalized_hypothesis = normalize_for_scoring(hypothesis, language)
+    reference_words = normalized_reference.split() if normalized_reference else []
+    hypothesis_words = normalized_hypothesis.split() if normalized_hypothesis else []
+    reference_characters = list(normalized_reference.replace(" ", ""))
+    hypothesis_characters = list(normalized_hypothesis.replace(" ", ""))
+    return ScoreSummary(
+        _distance(reference_words, hypothesis_words),
+        len(reference_words),
+        _distance(reference_characters, hypothesis_characters),
+        len(reference_characters),
+    )
+
+
 def score(references: list[str], hypotheses: list[str], language: str) -> ScoreSummary:
     """Вычисляет корпусные WER и CER на каноническом представлении текста."""
     if len(references) != len(hypotheses):
         raise ValueError("списки эталонных и распознанных текстов должны иметь одинаковую длину")
     word_errors = word_length = character_errors = character_length = 0
     for reference, hypothesis in zip(references, hypotheses, strict=True):
-        normalized_reference = normalize_for_scoring(reference, language)
-        normalized_hypothesis = normalize_for_scoring(hypothesis, language)
-        reference_words = normalized_reference.split() if normalized_reference else []
-        hypothesis_words = normalized_hypothesis.split() if normalized_hypothesis else []
-        reference_characters = list(normalized_reference.replace(" ", ""))
-        hypothesis_characters = list(normalized_hypothesis.replace(" ", ""))
-        word_errors += _distance(reference_words, hypothesis_words)
-        word_length += len(reference_words)
-        character_errors += _distance(reference_characters, hypothesis_characters)
-        character_length += len(reference_characters)
+        one = score_one(reference, hypothesis, language)
+        word_errors += one.word_errors
+        word_length += one.word_reference_length
+        character_errors += one.character_errors
+        character_length += one.character_reference_length
     return ScoreSummary(word_errors, word_length, character_errors, character_length)

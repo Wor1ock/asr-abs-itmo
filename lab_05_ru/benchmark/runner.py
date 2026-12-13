@@ -9,6 +9,7 @@ from typing import Iterable
 
 from benchmark.dataset import AudioItem
 from benchmark.manifest import manifest_path, save_descriptor, validate_descriptor
+from benchmark.metrics import METRICS_FILENAME, write_prediction_metrics
 from benchmark.schema import PredictionRecord, RunDescriptor
 
 
@@ -53,4 +54,5 @@ def run_benchmark(adapter, items: Iterable[AudioItem], dataset_fingerprint: str,
             handle.write(json.dumps(record.to_dict(), ensure_ascii=False) + "\n")
             handle.flush()
             predictions.append(record)
+    write_prediction_metrics(predictions, output_dir / METRICS_FILENAME)
     return RunResult(descriptor, predictions, len(predictions), sum(item.audio_seconds for item in items), sum(record.inference_seconds for record in predictions))
