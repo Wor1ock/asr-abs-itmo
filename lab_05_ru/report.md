@@ -172,4 +172,4 @@ python scripts/run_lab_05.py report --language ru --run-dir outputs/whisper_ru -
 python scripts/analyze_errors.py --language ru --target whisper --top 5 --run-dir outputs/whisper_ru --run-dir outputs/nemotron_ru --run-dir outputs/gigaam_ru --output-dir outputs/errors/ru
 ```
 
-Проверка тестов: `python -m unittest discover -s tests -v`. Все 30 тестов проходят.
+Проверка тестов: `python -m unittest discover -s tests -v`. Все 21 тест проходит.

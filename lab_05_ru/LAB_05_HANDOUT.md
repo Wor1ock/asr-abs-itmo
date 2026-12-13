@@ -19,14 +19,14 @@
 
 ## Окружения
 
-GigaAM и Nemotron требуют разных версий `transformers`, поэтому нужны два окружения. Whisper работает в окружении GigaAM.
+GigaAM и Nemotron требуют разных версий `transformers`, поэтому нужны два окружения. Версии зафиксированы в двух файлах требований. Whisper работает в окружении GigaAM.
 
 ```bash
 uv venv --python 3.11 .venv-giga-whisper
-uv pip install --python .venv-giga-whisper/bin/python torch torchaudio transformers==4.46.3 faster-whisper datasets soundfile omegaconf sentencepiece
+uv pip install --python .venv-giga-whisper/bin/python -r requirements_giga_and_whisper.txt
 
 uv venv --python 3.11 .venv-nemotron
-uv pip install --python .venv-nemotron/bin/python torch transformers>=5.13 datasets soundfile
+uv pip install --python .venv-nemotron/bin/python -r requirements_nemotron.txt
 ```
 
 ## Запуск

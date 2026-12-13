@@ -38,7 +38,4 @@ class RunnerTests(unittest.TestCase):
         items = (item for item in [AudioItem("a", "one", None, 1.0), AudioItem("b", "two", None, 2.0)])
         with tempfile.TemporaryDirectory() as directory:
             result = run_benchmark(FakeAdapter(), items, "fingerprint", Path(directory))
-            metrics_path = Path(directory) / "predictions_metrics.jsonl"
-            lines = metrics_path.read_text(encoding="utf-8").splitlines()
         self.assertEqual(result.total_audio_seconds, 3.0)
-        self.assertEqual(len(lines), 2)

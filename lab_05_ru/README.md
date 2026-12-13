@@ -10,41 +10,36 @@
 - около 20 ГБ свободного места на диске;
 - GPU с 8 ГБ VRAM для быстрого прогона; CPU тоже работает, но медленно.
 
-Версии `transformers` у моделей несовместимы, поэтому нужны два окружения. Whisper работает в окружении GigaAM.
-
 ## Окружения
+
+Нужны два окружения: версии `transformers` несовместимы. Один `uv`-лок не подходит, поэтому версии зафиксированы в двух файлах требований. Оба файла ставятся через `uv pip install -r`.
 
 Linux и macOS:
 
 ```bash
 uv venv --python 3.11 .venv-giga-whisper
-uv pip install --python .venv-giga-whisper/bin/python torch torchaudio transformers==4.46.3 faster-whisper datasets soundfile omegaconf sentencepiece
+uv pip install --python .venv-giga-whisper/bin/python -r requirements_giga_and_whisper.txt
 uv venv --python 3.11 .venv-nemotron
-uv pip install --python .venv-nemotron/bin/python torch transformers datasets soundfile
+uv pip install --python .venv-nemotron/bin/python -r requirements_nemotron.txt
 ```
 
 Windows (PowerShell):
 
 ```powershell
 uv venv --python 3.11 .venv-giga-whisper
-uv pip install --python .venv-giga-whisper\Scripts\python.exe torch torchaudio transformers==4.46.3 faster-whisper datasets soundfile omegaconf sentencepiece
+uv pip install --python .venv-giga-whisper\Scripts\python.exe -r requirements_giga_and_whisper.txt
 uv venv --python 3.11 .venv-nemotron
-uv pip install --python .venv-nemotron\Scripts\python.exe torch transformers datasets soundfile
+uv pip install --python .venv-nemotron\Scripts\python.exe -r requirements_nemotron.txt
 ```
 
-Для CPU установите CPU-сборку torch, чтобы не скачивать CUDA-библиотеки:
+Файлы фиксируют CUDA-сборки. Для CPU поставьте torch заново с CPU-индексом после установки требований:
 
 ```bash
-uv pip install --python .venv-giga-whisper/bin/python torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv-giga-whisper/bin/python --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+uv pip install --python .venv-nemotron/bin/python --index-url https://download.pytorch.org/whl/cpu torch torchaudio
 ```
 
-Версия `torch` должна быть не ниже 2.6 для Nemotron. Вариант с CUDA 12.1:
-
-```bash
-uv pip install --python .venv-nemotron/bin/python --index-url https://download.pytorch.org/whl/cu121 "torch==2.5.1+cu121"
-```
-
-`transformers` версии 5.27 требует `torch>=2.6` и отключает PyTorch на старых сборках. На cu121 ставьте `transformers==5.13.0`.
+Файл Nemotron ставит `torch==2.6.0+cu124`: `transformers` 5.x требует torch не ниже 2.6. На GTX 1080 Ti эта сборка работает.
 
 ## Если сертификаты не проверяются
 
@@ -107,7 +102,7 @@ export LAB_05_INSECURE_TLS=1
 
    Скрипт пишет `error_cases_ru.md`, `error_cases_ru.csv` и wav-файлы в `outputs/errors/ru/wav`.
 
-6. Заполните отчёт по шаблону `report_template.md`: окружение, две таблицы, по пять примеров на язык с разбором и одно ограничение бенчмарка.
+6. Заполните отчёт `report.md`: окружение, две таблицы, по пять примеров на язык с разбором и одно ограничение бенчмарка. Готовый отчёт уже лежит в этом файле.
 
 ## Проверка
 
